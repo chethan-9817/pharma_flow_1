@@ -1,4 +1,5 @@
 import { BellRing, Tag } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { expiryAlerts } from '../../domain/selectors';
 import type { User } from '../../domain/types';
@@ -14,8 +15,13 @@ import { dispatch, useApp } from '../../store';
 export function ExpiryAlerts({ user }: { user: User }) {
   const { t } = useTranslation();
   const app = useApp();
-  const alerts = expiryAlerts(app, user.storeId!);
+  const [showAll, setShowAll] = useState(false);
+  // Keep actionable stock at the top, ordered by the soonest expiry.
+  const alerts = expiryAlerts(app, user.storeId!).sort((a, b) =>
+    Number(Boolean(a.blocked)) - Number(Boolean(b.blocked)) || a.daysLeft - b.daysLeft || a.medicine.brand.localeCompare(b.medicine.brand),
+  );
   const actionable = alerts.filter((a) => !a.blocked).length;
+  const visible = showAll ? alerts : alerts.slice(0, 3);
 
   const list = async (batchId: string, discountPct: number, brand: string) =>
     report(await dispatch(user.id, { type: 'ECO_SALE_LISTED', batchId, discountPct }), t('chemist.ecoLive', { brand }));
@@ -30,6 +36,7 @@ export function ExpiryAlerts({ user }: { user: User }) {
           <div>
             <h2 id="expiry-alerts-title" className="text-[15px] font-semibold text-slate-900">{t('chemist.alerts.title')}</h2>
             <p className="text-sm text-slate-700">{alerts.length > 0 ? t('chemist.alerts.intro') : t('chemist.alerts.none')}</p>
+            {actionable > 0 && <p className="mt-1 text-xs font-medium text-amber-900">{t('chemist.alerts.priority', { count: actionable })}</p>}
           </div>
         </div>
         {actionable > 0 && <Badge tone="amber">{t('chemist.alerts.count', { count: actionable })}</Badge>}
@@ -37,7 +44,7 @@ export function ExpiryAlerts({ user }: { user: User }) {
 
       {alerts.length > 0 && (
         <ul className="mt-4 grid gap-3 md:grid-cols-2">
-          {alerts.map((a) => (
+          {visible.map((a) => (
             <li key={a.batch.id} className="flex flex-col gap-2 rounded-xl bg-white p-3.5 ring-1 ring-amber-200/80">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -66,6 +73,11 @@ export function ExpiryAlerts({ user }: { user: User }) {
             </li>
           ))}
         </ul>
+      )}
+      {alerts.length > 3 && (
+        <button type="button" onClick={() => setShowAll((value) => !value)} className="mt-4 text-sm font-semibold text-amber-900 underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-900">
+          {showAll ? t('chemist.alerts.showFewer') : t('chemist.alerts.viewAll', { count: alerts.length })}
+        </button>
       )}
     </section>
   );

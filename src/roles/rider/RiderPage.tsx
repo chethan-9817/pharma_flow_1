@@ -64,15 +64,15 @@ export function RiderPage({ user }: { user: User }) {
     <div className="min-h-[calc(100vh-4rem)]">
       {/* Compact single column in the "All 4" panes; two columns (missions left, big map right) on a laptop. */}
       <div className={embedded ? 'mx-auto max-w-lg space-y-5 p-4' : 'mx-auto max-w-6xl space-y-5 p-4 sm:p-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0'}>
-        <header className={`space-y-4 rounded-2xl bg-sky-100/70 p-4 shadow-card ring-1 ring-sky-200 ${embedded ? '' : 'lg:col-span-2'}`}>
+        <header className={`space-y-6 rounded-3xl bg-[#153d3a] p-6 shadow-card ${embedded ? '' : 'lg:col-span-2'}`}>
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-xl bg-medical text-white shadow-card">
                 <Bike className="size-5" />
               </span>
               <div>
-                <p className="text-xs text-slate-600">{t('rider.title')}</p>
-                <h1 className="text-lg font-semibold tracking-tight text-slate-900">{user.name}</h1>
+                <p className="text-xs font-semibold uppercase tracking-widest text-teal-200">{t('rider.title')}</p>
+                <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white">{user.name}</h1>
               </div>
             </div>
             <button
@@ -86,7 +86,7 @@ export function RiderPage({ user }: { user: User }) {
               {profile.online ? t('rider.online') : t('rider.offline')}
             </button>
           </div>
-          <div className="grid grid-cols-3 gap-2 text-center">
+          <div className="grid grid-cols-3 gap-3 text-center">
             <div className="rounded-xl bg-white p-3 ring-1 ring-inset ring-sky-200">
               <span aria-hidden className="mx-auto grid size-7 place-items-center rounded-lg bg-sky-600 text-white"><Wallet className="size-4" /></span>
               <div className="mt-1.5 text-lg font-semibold tabular-nums text-slate-900">{inr(profile.earnings)}</div>
@@ -105,13 +105,19 @@ export function RiderPage({ user }: { user: User }) {
           </div>
         </header>
 
+        <div className={`grid grid-cols-3 gap-3 ${embedded ? '' : 'lg:col-span-2'}`}>
+          {[['Available jobs', open.length], ['Active missions', activeOrders.length + activePickups.length], ['Route stops', route.stops.length]].map(([label, value]) => <div key={label} className="rounded-2xl border border-slate-200 bg-white p-4"><p className="text-xs text-slate-500">{label}</p><p className="mt-2 text-2xl font-semibold tabular-nums text-slate-900">{value}</p></div>)}
+        </div>
+
+        {route.stops.length === 0 && <aside className={`rounded-3xl border border-slate-200 bg-white p-6 ${embedded ? '' : 'lg:col-start-2 lg:row-start-3'}`}><div className="mb-5 grid size-12 place-items-center rounded-2xl bg-teal-50 text-teal-800"><MapPin className="size-6" /></div><h2 className="text-xl font-semibold text-slate-900">Your next route starts here</h2><p className="mt-2 text-sm leading-6 text-slate-500">{profile.online ? 'Accept an available mission to see pickup locations, delivery stops and navigation.' : 'Go online to accept a mission. Your route will appear after you accept a job.'}</p><ol className="mt-6 space-y-4 text-sm text-slate-600">{['Accept a mission', 'Collect from the pickup location', 'Complete the delivery or handover'].map((step, i) => <li key={step} className="flex items-center gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-semibold">{i + 1}</span>{step}</li>)}</ol></aside>}
+
         {route.stops.length > 0 && (
-          <div className={embedded ? '' : 'lg:col-start-2 lg:row-start-2 lg:sticky lg:top-20'}>
+          <div className={embedded ? '' : 'lg:col-start-2 lg:row-start-3 lg:sticky lg:top-20'}>
             <NavigationPanel route={route} tall={!embedded} />
           </div>
         )}
 
-        <div className={`space-y-5 ${embedded ? '' : route.stops.length > 0 ? 'lg:col-start-1 lg:row-start-2' : 'lg:col-span-2'}`}>
+        <div className={`space-y-5 ${embedded ? '' : 'lg:col-start-1 lg:row-start-3'}`}>
 
         {(activeOrders.length > 0 || activePickups.length > 0) && (
           <section className="space-y-3">
