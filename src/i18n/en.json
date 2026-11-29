@@ -302,6 +302,9 @@
     "dispose": "Dispose",
     "ecoLive": "{{brand}} is live in the Eco-Sale store",
     "alerts": {
+      "priority": "{{count}} batches ready to list, starting with the earliest expiry.",
+      "viewAll": "View all {{count}} batches",
+      "showFewer": "Show fewer batches",
       "title": "Expiry alerts: within 6 months",
       "intro": "These batches expire within 6 months. Put them on Eco-Sale now so they sell before they are wasted.",
       "count": "{{count}} to act on",
