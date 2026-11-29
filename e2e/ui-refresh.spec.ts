@@ -4,6 +4,7 @@ for (const width of [375, 1280]) {
   test('shop search recovers from an empty result at ' + width + 'px', async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/customer');
+    await page.getByText('Demo accounts', { exact: true }).click();
     await page.getByRole('button', { name: 'Continue as Asha Shetty' }).click();
     const search = page.getByRole('searchbox', { name: 'Search medicines, salts or products' });
     await page.getByRole('button', { name: /^Skin care/ }).click();

@@ -1,12 +1,12 @@
 # PharmaFlow
 
-**A shared platform for pharmacy inventory, near-expiry sales, medicine returns, and pooled purchasing.**
+**Buy near-expiry pharmacy products at transparent discounts, and help pharmacies recover value from unsold stock.**
 
 PharmaFlow is an academic prototype built around a pilot scenario in **Mangaluru, Karnataka**. It connects customers, medical stores, delivery riders, dealers, and administrators in one workflow.
 
 ## The problem
 
-Pharmacies need to manage stock before it expires, customers need a convenient way to return unused medicines, and small stores often buy supplies separately. These disconnected workflows make it harder to track inventory, coordinate returns, and compare bulk purchasing offers.
+Pharmacies can have usable stock approaching expiry while customers are looking for affordable products. PharmaFlow connects them through Eco-Sale listings with batch tracking and discounted prices. Inventory, delivery, returns, and pooled purchasing support that main customer journey.
 
 ## What we are building
 
@@ -65,7 +65,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite, usually `http://localhost:5173`. Choose a role and use a demo login. Keep the terminal running while you use the app.
+Open the local URL printed by Vite, usually `http://localhost:5173`. Choose a role and enter its account email. Offline mode labels this as demo account selection. Server mode also requires a password. Keep the terminal running while you use the app.
 
 For a specific port:
 
@@ -93,6 +93,24 @@ npm run dev:server
 
 The API defaults to port `8787`. Server mode uses SQLite persistence and WebSocket updates; browser demo mode uses IndexedDB and cross-tab updates. See [WORKFLOW.md](WORKFLOW.md#developer-workflow) for login and configuration details.
 
+## Email login
+
+Every role opens an email login page. Sample login addresses and quick demo accounts are collapsed by default. Only three customer shortcuts are displayed; additional seeded users remain to preserve existing records.
+
+| Portal | Email |
+|---|---|
+| Pharmacy / chemist | `chethanksks4@gmail.com` |
+| Customer Asha | `asha@pharmaflow.demo` |
+| Customer Ravi | `ravi@pharmaflow.demo` |
+| Customer Meera | `meera@pharmaflow.demo` |
+| Rider Kiran | `rider@pharmaflow.demo` |
+| Administrator | `admin@pharmaflow.demo` |
+| Dealer Ramesh | `dealer-coastal@pharmaflow.demo` |
+
+In offline mode, **Continue to demo** selects the matching sample account for that role; this is not authentication. In server mode, **Sign in** checks the account password on the server. The initial demo password is `pharmaflow` unless configured differently when credentials were created. Use a separate demo password, never your email-provider password. Entering an email does not sign in to Gmail or send an OTP.
+
+Self-registration, email verification, password recovery, and Google sign-in are not implemented. See [WORKFLOW.md](WORKFLOW.md) for account selection and [ARCHITECTURE.md](ARCHITECTURE.md) for authentication details.
+
 ## Demo for judges
 
 ### Show the customer and inventory experience
@@ -103,10 +121,10 @@ The API defaults to port `8787`. Server mode uses SQLite persistence and WebSock
 
 ### Show agents negotiating a bulk order
 
-1. Open `/chemist` in two tabs. Sign in as **Ganesh Prabhu** and **Suresh Kamath**.
+1. Open `/chemist` in two tabs. Use `chethanksks4@gmail.com` and `chemist-surathkal@pharmaflow.demo` respectively.
 2. Request the same item from both stores using **Bulk orders with other stores**.
 3. Open `/admin`, select **Bulk orders**, and choose **Ask dealers for quotes**. Set the target and ceiling.
-4. Open `/dealer`, sign in as **Ramesh Hegde**, and submit an asking price, minimum price, and delivery time.
+4. Open `/dealer`, sign in with `dealer-coastal@pharmaflow.demo`, and submit an asking price, minimum price, and delivery time.
 5. Return to admin and select **Start agent negotiation**.
 6. Expand **Agent conversation** and use **Replay chat** to show the exchange.
 7. Explain the recommendation and award an agreed quote. If price limits do not overlap, the negotiation may finish without an agreement.

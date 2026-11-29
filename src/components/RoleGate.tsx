@@ -12,8 +12,8 @@ import { Card } from './ui';
 const ROLE_ICON: Record<Role, LucideIcon> = { customer: UserIcon, chemist: Stethoscope, rider: Truck, admin: Shield, dealer: Warehouse };
 
 /**
- * Shows 1-tap demo logins until someone is signed in for this role (a password form in server mode),
- * then renders the role's screen with the signed-in user.
+ * Starts each role with an email form. Server mode adds password verification;
+ * offline sample shortcuts are collapsed and limited to three entries.
  */
 export function RoleGate({ role, children }: { role: Role; children: (user: User) => ReactNode }) {
   const { t } = useTranslation();
@@ -33,23 +33,23 @@ export function RoleGate({ role, children }: { role: Role; children: (user: User
     const choices = Object.values(users).filter((u) => u.role === role);
     const Icon = ROLE_ICON[role];
     return (
-      <div className="grid min-h-[60vh] place-items-center p-4">
-        <Card className="w-full max-w-sm animate-fade-up space-y-5 p-6">
+      <div className="grid min-h-[80vh] place-items-center bg-gradient-to-br from-teal-50 via-slate-50 to-white p-4">
+        <Card className="min-w-0 w-full max-w-md animate-fade-up space-y-5 rounded-3xl p-5 sm:p-8">
           <div className="space-y-3">
             <span className="grid size-11 place-items-center rounded-xl bg-medical-tint text-medical ring-1 ring-inset ring-medical-ring/70">
               <Icon className="size-5" />
             </span>
             <div>
-              <h1 className="text-xl font-semibold tracking-tight text-slate-900">{t(SERVER_MODE ? 'gate.serverTitle' : 'gate.title', { role: t(`nav.${role}`) })}</h1>
+              <h1 className="text-xl font-semibold tracking-tight text-slate-900">{t('gate.serverTitle', { role: t(`nav.${role}`) })}</h1>
               <p className="mt-1 text-sm text-slate-500">{t(`gate.${role}`)}</p>
             </div>
           </div>
-          {SERVER_MODE ? (
-            <ServerLogin choices={choices} onSignedIn={(id) => pharma.getState().login(role, id)} />
-          ) : (
-            <>
+          <ServerLogin choices={choices} onSignedIn={(id) => pharma.getState().login(role, id)} />
+          {!SERVER_MODE && (
+            <details>
+              <summary className="cursor-pointer text-sm font-semibold text-slate-600">Demo accounts</summary>
               <div className="-mr-2 max-h-[52vh] space-y-2 overflow-y-auto pr-2">
-                {choices.map((u) => {
+                {choices.slice(0, 3).map((u) => {
                   // Where this person belongs: their store, their dealership or their address.
                   const where = (u.storeId && stores[u.storeId]?.name) || (u.dealerId && dealers[u.dealerId]?.name) || u.address || u.phone;
                   return (
@@ -72,7 +72,7 @@ export function RoleGate({ role, children }: { role: Role; children: (user: User
                 })}
               </div>
               <p className="text-center text-xs text-slate-400">{t('gate.noSignup')}</p>
-            </>
+            </details>
           )}
         </Card>
       </div>

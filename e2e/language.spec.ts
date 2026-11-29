@@ -5,6 +5,7 @@ import { openAllRoles } from './roles';
 test.describe('English, Kannada and Hindi', () => {
   test('the customer app switches language, and the choice survives a reload', async ({ page }) => {
     await page.goto('/customer');
+    await page.getByText('Demo accounts', { exact: true }).click();
     await page.getByRole('button', { name: 'Continue as Asha Shetty' }).click();
     await expect(page.getByRole('button', { name: /^Shop/ })).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -52,13 +53,14 @@ test.describe('English, Kannada and Hindi', () => {
   test('the All 4 panes follow the language picked in the top bar', async ({ page }) => {
     await page.goto('/presenter');
     const customerPane = page.frameLocator('iframe[title="Customer"]');
-    await expect(customerPane.getByRole('button', { name: 'Continue as Asha Shetty' })).toBeVisible();
+    await customerPane.getByText('Demo accounts', { exact: true }).click();
+    await expect(customerPane.getByRole('button', { name: 'Continue as Asha Shetty' })).toHaveCount(1);
 
     await page.locator('header select').selectOption('hi');
     await expect(customerPane.getByRole('button', { name: 'Asha Shetty के रूप में जारी रखें' })).toBeVisible();
-    await expect(page.frameLocator('iframe[title="Admin"]').getByText('एडमिन डेमो लॉगिन')).toBeVisible();
+    await expect(page.frameLocator('iframe[title="Admin"]').getByRole('heading', { level: 1 })).toBeVisible();
 
     await page.locator('header select').selectOption('en');
-    await expect(customerPane.getByRole('button', { name: 'Continue as Asha Shetty' })).toBeVisible();
+    await expect(customerPane.getByRole('button', { name: 'Continue as Asha Shetty' })).toHaveCount(1);
   });
 });

@@ -19,6 +19,7 @@ export async function openAllRoles(context: BrowserContext): Promise<Tabs> {
   for (const role of Object.keys(PEOPLE) as RoleName[]) {
     const page = await context.newPage();
     await page.goto(PEOPLE[role].path);
+    await page.getByText('Demo accounts', { exact: true }).click();
     await page.getByRole('button', { name: `Continue as ${PEOPLE[role].name}` }).click();
     tabs[role] = page;
   }

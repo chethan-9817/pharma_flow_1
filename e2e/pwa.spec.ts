@@ -37,6 +37,7 @@ test.describe('installable app with an offline shell', () => {
     // The first load installs the worker; a reload makes sure it is the one answering requests.
     await page.reload();
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    await page.getByText('Demo accounts', { exact: true }).click();
     await page.getByRole('button', { name: 'Continue as Asha Shetty' }).click();
     await expect(page.getByRole('button', { name: /^Shop/ })).toBeVisible();
 

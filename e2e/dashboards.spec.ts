@@ -5,6 +5,7 @@ for (const width of [375, 1440]) {
     test(`${role} dashboard fits at ${width}px`, async ({ page }, testInfo) => {
       await page.setViewportSize({ width, height: 1000 });
       await page.goto(`/${role}`);
+      await page.getByText('Demo accounts', { exact: true }).click();
       await page.getByRole('button', { name: `Continue as ${name}` }).click();
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       if (role === 'admin') await expect(page.getByText('Available discounted batches')).toBeVisible();

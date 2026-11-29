@@ -4,6 +4,7 @@ test('pharmacies pool an order, agents trade offers, and the admin awards the re
   async function signIn(role: string, name: string) {
     const page = await context.newPage();
     await page.goto(`/${role}`);
+    await page.getByText('Demo accounts', { exact: true }).click();
     await page.getByRole('button', { name: `Continue as ${name}` }).click();
     return page;
   }

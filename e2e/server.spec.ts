@@ -22,6 +22,8 @@ async function person(browser: Browser, path: string): Promise<{ page: Page; con
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   await page.goto(path);
+  const emails: Record<string, string> = { '/customer': 'asha@pharmaflow.demo', '/chemist': 'chethanksks4@gmail.com', '/rider': 'rider@pharmaflow.demo', '/admin': 'admin@pharmaflow.demo' };
+  await page.getByLabel('Email address').fill(emails[path]!);
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in' }).click();
   return { page, context };
@@ -30,6 +32,7 @@ async function person(browser: Browser, path: string): Promise<{ page: Page; con
 test.describe('server mode', () => {
   test('asks for a real password and refuses a wrong one', async ({ page }) => {
     await page.goto('/customer');
+    await page.getByLabel('Email address').fill('asha@pharmaflow.demo');
     await expect(page.getByRole('heading', { name: 'Customer login' })).toBeVisible();
     await expect(page.getByText('Demo password: pharmaflow')).toBeVisible();
     await expect(page.getByRole('button', { name: /Continue as/ })).toHaveCount(0); // no 1-tap demo login here
@@ -45,6 +48,7 @@ test.describe('server mode', () => {
 
   test('keeps nothing in the browser that the server should own', async ({ page }) => {
     await page.goto('/customer');
+    await page.getByLabel('Email address').fill('asha@pharmaflow.demo');
     await page.getByLabel('Password').fill(PASSWORD);
     await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page.getByRole('button', { name: /^Shop/ })).toBeVisible();
@@ -125,6 +129,7 @@ test.describe('server mode', () => {
     // Once the admin signs in (in any tab of this browser), the same button works.
     const admin = await customer.context.newPage();
     await admin.goto('/admin');
+    await admin.getByLabel('Email address').fill('admin@pharmaflow.demo');
     await admin.getByLabel('Password').fill(PASSWORD);
     await admin.getByRole('button', { name: 'Sign in' }).click();
     await expect(admin.getByRole('heading', { name: 'Admin & regulatory portal' })).toBeVisible();
