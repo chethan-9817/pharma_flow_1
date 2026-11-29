@@ -7,6 +7,14 @@ for (const width of [375, 1280]) {
     await page.getByRole('button', { name: 'Continue as Asha Shetty' }).click();
     const search = page.getByRole('searchbox', { name: 'Search medicines, salts or products' });
     await page.getByRole('button', { name: /^Skin care/ }).click();
+    await search.fill('Dolo');
+    await page.getByRole('button', { name: 'Search medicines, salts or products', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Dolo 650', exact: true })).toBeVisible();
+    expect(await search.evaluate((element) => getComputedStyle(element).color)).not.toBe('rgb(255, 255, 255)');
+    await search.fill('Electral');
+    await search.press('Enter');
+    await expect(page.getByRole('heading', { name: /Electral/ })).toBeVisible();
+    await page.getByRole('button', { name: /^Skin care/ }).click();
     await search.fill('zzzz-no-such-product');
     await expect(page.getByRole('status')).toContainText('No products found');
     await page.getByRole('button', { name: 'Clear filters', exact: true }).click();

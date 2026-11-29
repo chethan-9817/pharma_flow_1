@@ -3,9 +3,9 @@ import { Boxes, CheckCircle2, HeartHandshake, Landmark, LayoutDashboard, Network
 import { Suspense, lazy, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { bulkSummary } from '../../domain/bulk';
-import { kpis } from '../../domain/selectors';
+import { ecoListings, kpis } from '../../domain/selectors';
 import type { User } from '../../domain/types';
-import { Badge, Button, Card, PageHero, SectionTitle, Stat, Tabs, inr } from '../../components/ui';
+import { Badge, Button, Card, SectionTitle, Stat, Tabs, inr } from '../../components/ui';
 import { report, toast } from '../../components/toast';
 import { dispatch, pharma, useApp, usePharma } from '../../store';
 import { BulkPanel } from './BulkPanel';
@@ -39,8 +39,18 @@ export function AdminPage({ user }: { user: User }) {
     );
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
-      <PageHero icon={Landmark} title={t('admin.title')} />
+    <div className="mx-auto max-w-[1440px] space-y-6 p-4 sm:p-8">
+      <header className="flex flex-wrap items-center justify-between gap-5 rounded-3xl bg-[#153d3a] p-6 text-white sm:p-8">
+        <div><p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-teal-200">PharmaFlow / Operations</p><h1 className="text-3xl font-semibold tracking-tight">{t('admin.title')}</h1><p className="mt-2 text-sm text-teal-100">Near-expiry sales, pharmacy approvals and fulfilment in one place.</p></div>
+        <div className="rounded-2xl border border-white/20 bg-white/5 px-5 py-4"><p className="text-xs text-teal-100">Workspace date</p><p className="mt-1 font-semibold tabular-nums">{app.today}</p><p className="mt-1 text-xs text-teal-200">{user.name}</p></div>
+      </header>
+
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <Stat label="Eco-Sale listings" value={ecoListings(app).length} hint="Available discounted batches" tone="green" icon={TrendingUp} />
+        <Stat label="Approved pharmacies" value={Object.values(app.stores).filter((s) => s.kyc === 'APPROVED').length} hint="Stores in the network" tone="blue" icon={Landmark} />
+        <Stat label="Open orders" value={Object.values(app.orders).filter((o) => o.status !== 'DELIVERED' && o.status !== 'CANCELLED').length} hint="Awaiting fulfilment" tone="blue" icon={Package} />
+        <Stat label="Awaiting review" value={pending.length} hint="Pharmacy applications" tone="orange" icon={ShieldCheck} />
+      </div>
 
       <Tabs
         value={tab}

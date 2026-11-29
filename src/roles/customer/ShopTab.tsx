@@ -40,7 +40,7 @@ export function ShopTab({ user, onDeals }: { user: User; onDeals: () => void }) 
             </p>
           )}
           <h2 id="storefront-title" className="text-3xl font-semibold tracking-tight @xl:text-5xl">{t('customer.shop.storefrontTitle')}</h2>
-      <div className="relative mt-5 max-w-lg">
+      <form role="search" className="relative mt-5 max-w-lg" onSubmit={(event) => { event.preventDefault(); setAisle('ALL'); document.getElementById('storefront-aisles')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-medical" />
         <input
           value={query}
@@ -48,9 +48,10 @@ export function ShopTab({ user, onDeals }: { user: User; onDeals: () => void }) 
           aria-label={t('customer.shop.search')}
           type="search"
           placeholder={t('customer.shop.search')}
-          className="h-12 w-full rounded-2xl border border-white/20 bg-white pl-10 pr-3 text-sm shadow-card outline-none transition placeholder:text-slate-500 focus:border-medical focus:ring-4 focus:ring-medical/15"
+          className="h-12 w-full rounded-2xl border border-white/20 bg-white pl-10 pr-14 text-sm text-slate-900 shadow-card outline-none transition placeholder:text-slate-500 focus:border-medical focus:ring-4 focus:ring-medical/15"
         />
-      </div>
+        <button type="submit" aria-label={t('customer.shop.search')} className="absolute right-1.5 top-1.5 grid size-9 place-items-center rounded-xl bg-[#153d3a] text-white hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"><Search className="size-4" /></button>
+      </form>
 
           <button type="button" onClick={onDeals} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full border border-white/30 px-3 text-sm font-semibold text-white hover:bg-white/15 focus-visible:outline-white">
             <Leaf aria-hidden className="size-4 text-teal-200" />
@@ -63,7 +64,7 @@ export function ShopTab({ user, onDeals }: { user: User; onDeals: () => void }) 
       <section aria-labelledby="storefront-aisles" className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="storefront-aisles" className="text-lg font-semibold tracking-tight text-slate-900">{t('customer.shop.aisles')}</h2>
-          <p className="text-sm text-slate-600">{t('customer.shop.resultCount', { count: medicines.length })}</p>
+          <p aria-live="polite" className="text-sm text-slate-600">{t('customer.shop.resultCount', { count: medicines.length })}</p>
         </div>
       <div role="group" aria-label={t('customer.shop.aisles')} className="flex flex-wrap gap-2">
         {(['ALL', ...CATEGORIES] as const).map((c) => {
